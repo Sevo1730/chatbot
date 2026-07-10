@@ -19,6 +19,7 @@ export function useChat() {
   const online = useOnlineStatus();
   const model = useModel();
   const rag = useRag();
+  const [webEnabled, setWebEnabled] = useState(true); // online үед DuckDuckGo tool
   const [messages, setMessages] = useState<Message[]>([]);
   const [busy, setBusy] = useState(false);
   const seq = useRef(0);
@@ -58,7 +59,7 @@ export function useChat() {
         ];
 
         if (online) {
-          await streamRemoteChat(history, onToken);
+          await streamRemoteChat(history, onToken, { webSearch: webEnabled });
         } else if (model.status !== 'ready') {
           onToken(
             'Offline model бэлэн биш — онлайн үедээ доорх товчоор татна уу. ' +
@@ -76,8 +77,9 @@ export function useChat() {
         setBusy(false);
       }
     },
-    [busy, messages, model.status, online, rag],
+    [busy, messages, model.status, online, rag, webEnabled],
   );
 
-  return { messages, send, busy, online, model, rag };
+  const web = { enabled: webEnabled, toggle: () => setWebEnabled((v) => !v) };
+  return { messages, send, busy, online, model, rag, web };
 }

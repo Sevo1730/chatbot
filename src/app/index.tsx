@@ -15,7 +15,7 @@ import { useChat } from '@/hooks/use-chat';
 import { useTts } from '@/hooks/use-tts';
 
 export default function ChatScreen() {
-  const { messages, send, busy, model, rag } = useChat();
+  const { messages, send, busy, model, rag, web, online } = useChat();
   const tts = useTts();
   const [autoSpeak, setAutoSpeak] = useState(true);
 
@@ -34,6 +34,15 @@ export default function ChatScreen() {
       <View style={styles.header}>
         <ThemedText type="smallBold">Chatbot</ThemedText>
         <View style={styles.headerRight}>
+          {online && (
+            <Pressable onPress={web.toggle}>
+              <ThemedView
+                type={web.enabled ? 'backgroundSelected' : 'backgroundElement'}
+                style={styles.chip}>
+                <ThemedText type="small">{web.enabled ? '🔎 Web' : '🔎 Off'}</ThemedText>
+              </ThemedView>
+            </Pressable>
+          )}
           <Pressable onPress={() => setAutoSpeak((v) => !v)}>
             <ThemedView
               type={autoSpeak ? 'backgroundSelected' : 'backgroundElement'}

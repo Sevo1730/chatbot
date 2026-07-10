@@ -39,6 +39,12 @@ export function ChatInput({
         error={stt.error}
         onDownload={stt.downloadWhisper}
       />
+      {/* Model бэлэн үеийн runtime алдаа (permission/transcribe) WhisperGate-д харагддаггүй тул энд. */}
+      {stt.status === 'ready' && stt.error && (
+        <ThemedText type="small" themeColor="textSecondary" style={styles.sttError}>
+          🎤 {stt.error}
+        </ThemedText>
+      )}
       <View
         style={[
           styles.row,
@@ -91,4 +97,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  sttError: { paddingHorizontal: Spacing.three, paddingBottom: Spacing.one },
 });

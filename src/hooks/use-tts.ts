@@ -10,19 +10,26 @@ export function useTts() {
     Speech.stop();
   }, []); // unmount дээр зогсооно
 
+  // Үргэлж уншина (auto-speak-д). Өмнөх уншилтыг таслаад шинээр эхэлнэ.
+  const speak = useCallback((id: string, text: string) => {
+    Speech.stop();
+    const clear = () => setSpeakingId((cur) => (cur === id ? null : cur));
+    setSpeakingId(id);
+    Speech.speak(text, { language: 'en', onDone: clear, onStopped: clear, onError: clear });
+  }, []);
+
+  // Товчны: уншиж байвал зогсоо, эс бол унш.
   const toggle = useCallback(
     (id: string, text: string) => {
-      Speech.stop(); // өмнөх уншилтыг үргэлж таслана
       if (speakingId === id) {
+        Speech.stop();
         setSpeakingId(null);
-        return;
+      } else {
+        speak(id, text);
       }
-      const clear = () => setSpeakingId((cur) => (cur === id ? null : cur));
-      setSpeakingId(id);
-      Speech.speak(text, { language: 'en', onDone: clear, onStopped: clear, onError: clear });
     },
-    [speakingId],
+    [speakingId, speak],
   );
 
-  return { speakingId, toggle };
+  return { speakingId, speak, toggle };
 }

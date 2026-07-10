@@ -50,7 +50,9 @@ export function useStt(onText: (text: string) => void) {
   const { stream } = useAudioStream({ sampleRate: 16000, channels: 1, encoding: 'float32', onBuffer });
 
   useEffect(() => {
-    isDownloaded(WHISPER_MODEL.filename).then((yes) => setStatus(yes ? 'ready' : 'absent'));
+    isDownloaded(WHISPER_MODEL.filename, WHISPER_MODEL.approxBytes).then((yes) =>
+      setStatus(yes ? 'ready' : 'absent'),
+    );
   }, []);
 
   const downloadWhisper = useCallback(async () => {

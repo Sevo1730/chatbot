@@ -4,8 +4,9 @@
 export const MODEL = {
   filename: 'Qwen2.5-1.5B-Instruct-Q4_K_M.gguf',
   url: 'https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf',
-  // Progress bar-т expected размер мэдэгдэхгүй байхад fallback (HF заримдаа Content-Length өгдөггүй).
-  approxBytes: 1_120_000_000,
+  // Бодит файлын хэмжээ (HF Content-Length). isDownloaded бүрэн эсэхийг үүгээр шалгадаг тул
+  // яг таарч байх ёстой — overestimate байвал бүрэн файлыг ч "дутуу" гэж андуурна.
+  approxBytes: 986_048_768,
   sizeLabel: '~1GB',
 } as const;
 

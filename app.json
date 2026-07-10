@@ -39,7 +39,12 @@
       ],
       "expo-secure-store",
       "expo-sqlite",
-      "expo-audio"
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow $(PRODUCT_NAME) to use the microphone for voice input."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

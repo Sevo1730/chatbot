@@ -20,7 +20,9 @@ export function useRag() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    isDownloaded(EMBED_MODEL.filename).then((yes) => setEmbedStatus(yes ? 'ready' : 'absent'));
+    isDownloaded(EMBED_MODEL.filename, EMBED_MODEL.approxBytes).then((yes) =>
+      setEmbedStatus(yes ? 'ready' : 'absent'),
+    );
     countChunks().then(setChunks).catch(() => {});
   }, []);
 

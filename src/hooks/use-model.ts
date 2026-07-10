@@ -15,7 +15,7 @@ export function useModel() {
     // Chat + embed model хоёуланг үлдээнэ.
     deleteStaleModels([MODEL.filename, EMBED_MODEL.filename])
       .catch(() => {})
-      .then(() => isDownloaded(MODEL.filename))
+      .then(() => isDownloaded(MODEL.filename, MODEL.approxBytes))
       .then((yes) => setStatus(yes ? 'ready' : 'absent'));
   }, []);
 

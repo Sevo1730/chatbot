@@ -1,4 +1,5 @@
 import { Link } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -16,12 +17,30 @@ import { useTts } from '@/hooks/use-tts';
 export default function ChatScreen() {
   const { messages, send, busy, model, rag } = useChat();
   const tts = useTts();
+  const [autoSpeak, setAutoSpeak] = useState(true);
+
+  // Хариулт бүрэн дуусмагц (busy true→false) сүүлийн assistant мессежийг автоматаар унших.
+  const prevBusy = useRef(false);
+  useEffect(() => {
+    if (prevBusy.current && !busy && autoSpeak) {
+      const last = messages[messages.length - 1];
+      if (last?.role === 'assistant' && last.content) tts.speak(last.id, last.content);
+    }
+    prevBusy.current = busy;
+  }, [busy, messages, autoSpeak, tts]);
 
   return (
     <SafeAreaView style={styles.fill} edges={['top']}>
       <View style={styles.header}>
         <ThemedText type="smallBold">Chatbot</ThemedText>
         <View style={styles.headerRight}>
+          <Pressable onPress={() => setAutoSpeak((v) => !v)}>
+            <ThemedView
+              type={autoSpeak ? 'backgroundSelected' : 'backgroundElement'}
+              style={styles.chip}>
+              <ThemedText type="small">{autoSpeak ? '🔊 Auto' : '🔇 Off'}</ThemedText>
+            </ThemedView>
+          </Pressable>
           <Pressable onPress={rag.toggle}>
             <ThemedView
               type={rag.enabled ? 'backgroundSelected' : 'backgroundElement'}

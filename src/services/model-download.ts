@@ -12,9 +12,11 @@ export function modelPath(filename: string): string {
   return `${documentDirectory}${filename}`;
 }
 
-export async function isDownloaded(filename: string): Promise<boolean> {
+// Бүрэн татагдсан эсэх — зөвхөн байгаа эсэх биш, хэмжээ бүтэн эсэхийг шалгана.
+// Хагас татагдсан файлыг "татагдсан" гэж андуурвал татах товч гарахгүй → буцааж татаж чадахгүй.
+export async function isDownloaded(filename: string, approxBytes: number): Promise<boolean> {
   const info = await getInfoAsync(modelPath(filename));
-  return info.exists && (info.size ?? 0) > 0;
+  return info.exists && (info.size ?? 0) >= approxBytes * 0.99;
 }
 
 // Хуучин/солигдсон .gguf файлуудыг устгана (keep жагсаалтад байхгүйг) — сул зай чөлөөлнө.
@@ -35,6 +37,9 @@ export async function downloadModel(
   approxBytes: number,
   onProgress: (frac: number) => void,
 ): Promise<string> {
+  // Хуучин/хагас файлыг устгаад цэвэрхэн эхлүүлнэ (createDownloadResumable үлдэгдэл файл
+  // дээр найдвартай ажилладаггүй — буцааж татах гацдаг гол шалтгаан).
+  await deleteAsync(modelPath(filename), { idempotent: true });
   const dl = createDownloadResumable(url, modelPath(filename), {}, (p) => {
     const total = p.totalBytesExpectedToWrite > 0 ? p.totalBytesExpectedToWrite : approxBytes;
     onProgress(Math.min(p.totalBytesWritten / total, 1));
